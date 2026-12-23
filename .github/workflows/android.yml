@@ -1,1 +1,41 @@
 
+name: BET AI Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'BET_AI_Source.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -q BET_AI_Source.zip -d project
+          ls -la project/android
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+          build-root-directory: project/android
+          arguments: assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BET-AI-APK
+          path: project/android/app/build/outputs/apk/debug/app-debug.apk
